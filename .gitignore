@@ -1,0 +1,27 @@
+# Deny new files by default, including data and local logs.
+*
+!/pairedlabs/
+!/historical_sql/
+!/tests/
+!/.gitattributes
+!/.gitignore
+!/METHODS.md
+!/README.md
+!/historical_sql/eicu_cohort.sql
+!/historical_sql/eicu_map.sql
+!/historical_sql/eicu_support.sql
+!/historical_sql/eicu_vitals.sql
+!/historical_sql/mimiciv_cohort.sql
+!/historical_sql/mimiciv_support.sql
+!/historical_sql/mimiciv_vitals.sql
+!/pairedlabs/__init__.py
+!/pairedlabs/analysis.py
+!/pairedlabs/demo.py
+!/pairedlabs/hirid.py
+!/pairedlabs/liberation.py
+!/pairedlabs/models.py
+!/pairedlabs/scoring.py
+!/pairedlabs/timing.py
+!/requirements.txt
+!/tests/test_extraction.py
+!/tests/test_methods.py
