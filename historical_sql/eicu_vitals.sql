@@ -1,0 +1,7 @@
+-- Historical definition only. Run only in an isolated authorised database session.
+-- Requires session-local pg_temp.cc_input (stay_id, lm). No embedded records or file exports.
+BEGIN;
+CREATE TEMP TABLE risk AS SELECT stay_id, lm FROM pg_temp.cc_input;
+CREATE UNIQUE INDEX ON risk(stay_id); ANALYZE risk; SET LOCAL work_mem='256MB';
+CREATE TEMP TABLE current_vitals AS WITH raw AS (SELECT r.stay_id,floor((v.observationoffset-r.lm)/60) AS hr,v.heartrate AS heart_rate,v.systemicmean AS map,v.sao2 AS spo2,v.respiration AS respiratory_rate FROM risk r JOIN eicu_crd.vitalperiodic v ON v.patientunitstayid=r.stay_id AND v.observationoffset>r.lm-360 AND v.observationoffset<=r.lm),hourly AS (SELECT stay_id,hr,percentile_cont(.5) within group(order by heart_rate) FILTER(WHERE heart_rate BETWEEN 20 AND 300) AS heart_rate, percentile_cont(.5) within group(order by map) FILTER(WHERE map BETWEEN 20 AND 200) AS map, percentile_cont(.5) within group(order by spo2) FILTER(WHERE spo2 BETWEEN 20 AND 100) AS spo2, percentile_cont(.5) within group(order by respiratory_rate) FILTER(WHERE respiratory_rate BETWEEN 1 AND 100) AS respiratory_rate FROM raw GROUP BY stay_id,hr) SELECT stay_id,percentile_cont(.5) within group(order by heart_rate) AS heart_rate, percentile_cont(.5) within group(order by map) AS map, percentile_cont(.5) within group(order by spo2) AS spo2, percentile_cont(.5) within group(order by respiratory_rate) AS respiratory_rate FROM hourly GROUP BY stay_id;
+COMMIT;
